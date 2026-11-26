@@ -27,6 +27,7 @@ TEMP_PASSWORD="ChangeMe123!"
 
 # ---- Argument parsing --------------------------------------------------------
 DRY_RUN=false
+LOG=false
 CSV_FILE=""
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -37,6 +38,11 @@ while [ $# -gt 0 ]; do
         --dry-run)
             DRY_RUN=true
             echo "dry-run enabled"
+            shift
+        ;;
+        --log)
+            LOG=true
+            echo "log enabled"
             shift
         ;;
         -h|--help)
@@ -82,6 +88,9 @@ create_user() {
     usermod -aG "$group" "$username"
     chage -d 0 "$username"
 
+    if [ "$LOG" = true ]; then
+        echo "$(date "+%Y-%m-%d %H:%M:%S") created $username $group" >> /var/log/cloudbyte-onboarding.log
+    fi
     echo "Created $username in group $group with temp password (must change on first login)."
 }
 
