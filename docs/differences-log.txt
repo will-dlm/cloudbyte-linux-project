@@ -1,0 +1,64 @@
+TCloudByte differences log: local VM vs EC2 deployment
+Author: <your name>
+Drafted: <date>
+
+1. DEFAULT USER
+
+Observation: The default login user on EC2 is ec2-user, with home directory
+/home/ec2-user. On the local VM the equivalent was vagrant (/home/vagrant) on
+Vagrant, or your Mac username on Lima.
+
+Implication: Every absolute path in the cron entries now begins /home/ec2-user/...
+instead of /vagrant/... or /host/.... Any script or scheduled job that hard-coded
+the old mount path has to be re-pathed for the host it runs on. The onboarded users
+(alice, bob, and the rest) are unaffected, because onboard-user.sh creates them
+independently of whoever the default login user happens to be.
+
+2. HOME DIRECTORY
+
+Observation: home directory from EC2 differs from local. Always check `pwd` to
+be sure you're using the correct path
+
+Implication: path parsed to EC2 must be absolute for EC2 or parsed between quotes
+as in '~/path/to/destination/'
+
+3. NO SHARED MOUNT
+
+Observation: There are no shared folders between the original host and EC2 instance
+
+Implication: All files must be uploaded via SCP using a configured ssh key. Files must
+be uploaded into /tmp/ due to folder restrictions setup.
+
+
+4. TIME ZONE
+
+Observation: Server time zone might not be the same as your local machine. Use `timedatectl`
+to verify.
+
+Implication: When setting cron schedules it will obey the timezone defined 
+int the EC2 machine.
+
+
+5. CRONIE DEFAULT STATE
+
+Observation: cronie does not comes installed on EC2 AL2023 machines.
+
+Implication: Always verify if cronie is installed. If not run 'dnf install cronie'.
+
+6. DEPLOYING DOCS WITH SCP
+
+Observation: Files must be moved into cloudbyte-ec2:/tmp/ and then from inside
+the EC2 machine moved into their respective directories
+
+Implication: upload with 'scp path/to/file cloudbyte-ec2:/destination/path/'
+
+
+7. PARSING COMMANDS REMOTELY
+
+Observation: It's possible to query operations from your local machine
+to an EC2 instance
+
+Implication: Commands must be parsed through a ssh call.
+
+'ssh cloudbyte-ec2 'mkdir -p ~/cloud.course/linux-project' - note the '' as
+the command must be parsed as a string to the server CLI
