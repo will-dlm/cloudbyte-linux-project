@@ -24,6 +24,30 @@ REPORT="$REPORT_DIR/health-$(date +%F-%H%M%S).txt"
 SERVICES="crond sshd"
 DISK_THRESHOLD=80
 
+# --- Argument parsing ---------------------------------------------------------
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --threshold)
+            DISK_THRESHOLD="$2"
+	    #echo "Disk threshold set to $DISK_THRESHOLD"
+            shift 2
+        ;;
+        --service)
+            SERVICES="$SERVICES $2"
+            #echo "Checking services $SERVICES"
+            shift 2
+        ;;
+        -h|--help)
+            grep '^# Usage:' "$0" | sed 's/^# //'
+            exit 0
+        ;;
+        *)
+            echo "Error: unknown argument '$1'." >&2
+            exit 1
+        ;;
+    esac
+done
+
 # --- Report --------------------------------------------------------------------
 {
 printf '\n\n'
