@@ -69,10 +69,15 @@ sudo bash cleanup-backups.sh
 
 `scripts/restore-backup.sh` - Restores a selected backup tarball and deploys it at `/tmp/`. It does not allow for deployment under `/shared/` to avoid overriding non-backedup files.
 
+
 Usage: sudo bash scripts/restore-backup.sh
 --------------------------------------------------------------------------------------- x
 
 
+`scripts/admin-menu.sh`- Main administrative pannel that accesses all other scripts.
+
+
+Usage: sudo bash scripts/admin-menu.sh
 ## Scheduled jobs
 
 | Script                       | Schedule    | Log file                         |
@@ -100,3 +105,19 @@ There are a couple of scripts to verify the server integrity.
 |--/verify-foundations.sh
 |--/verify-oboarding.sh
 |--/verify-permissions.sh
+|--/verify-menu.sh
+
+## Cloud Deployment
+
+Cloudbyte server can be deployed and operated on an Amazon EC2 cloud environment.
+The cloud deployment has several support tool that work together simplifying system administration and monitoring.
+
+`log-generator.sh` - Generates log entries providing data for testing.
+
+`log-analyser.sh` - Processes the generated logs to identify relevant events such as errors and activity patterns.
+
+`health-report.sh` - Provides an overview of the server's health and operational status. Outputs it's results into a printf-formatted, timestamped report under /logs/health-reports/ containing data about  uptime/load, memory,
+disk, the top processes by CPU, the status of crond and sshd, and logged-in
+users.
+
+`admin-menu.sh` - The central entry point for the cloud administration tools. The menu provides a single interface through which the available programs can be accessed.

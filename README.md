@@ -165,3 +165,12 @@ users into a printf-formatted, timestamped report under /logs/health-reports/.
 It raises basic alerts (disk over 80%, zombie processes, a monitored service
 down) and archives reports older than a week. Scheduled every 2 hours via cron,
 and added verify-health.sh to check the lot.
+
+## Section 9: Integration & Polish
+
+Built admin-menu.sh on the EC2 server: a looping while/case menu that wires the
+Section 6-8 tools (onboarding, backup, cleanup preview, log generation, log
+analysis, system health) behind one front door. It self-locates its tools with
+dirname "$0", refuses to run without root, and guards every call with a file
+check so a missing tool reports cleanly instead of crashing. Added verify-menu.sh
+to black-box test the menu's behaviour.
